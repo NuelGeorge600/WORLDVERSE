@@ -19,9 +19,7 @@ import ErrorState from "../components/ErrorState.jsx";
 function ContinentPage() {
   const { region } = useParams();
 
-  const continent = getContinentByName(
-    decodeURIComponent(region || "")
-  );
+  const continent = getContinentByName(region || "");
 
   const content = continent
     ? getContinentContent(continent.id)
@@ -48,13 +46,14 @@ function ContinentPage() {
       );
 
       setCountries(data);
-    } catch (err) {
-      if (err.name !== "AbortError") {
-        setError(
-          err.message || "Unable to load countries for this continent."
-        );
-      }
-    } finally {
+   } catch (err) {
+  if (err.name !== "AbortError") {
+    setCountries([]);
+    setError(
+      err.message || "Unable to load countries for this continent."
+    );
+  }
+    }  finally {
       if (!signal.aborted) {
         setLoading(false);
       }
