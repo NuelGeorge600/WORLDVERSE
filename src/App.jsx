@@ -631,4 +631,14 @@ function CountryDetails() {
   )
 }
 
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/explore" element={<Explore />} />
+      <Route path="/country/:code" element={<CountryDetails />} />
+    </Routes>
+  )
+}
+
 export default App
