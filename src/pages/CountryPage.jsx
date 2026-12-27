@@ -44,12 +44,29 @@ const displayValue = (value) => {
   return String(value);
 };
 
-const getCapital = (country) => {
-  const capital = country?.capital;
+const getNativeName = (country) => {
+  const native = country?.nativeName;
 
-  if (Array.isArray(capital)) return capital.join(", ");
+  if (!native) {
+    return country?.name?.nativeName || null;
+  }
 
-  return displayValue(capital);
+  if (typeof native === "string") {
+    return native;
+  }
+
+  if (typeof native === "object") {
+    return Object.values(native)
+      .map((item) =>
+        typeof item === "string"
+          ? item
+          : item?.common || item?.official || item?.name
+      )
+      .filter(Boolean)
+      .join(", ") || null;
+  }
+
+  return null;
 };
 
 const getLanguages = (country) => {
@@ -162,18 +179,26 @@ function CountryPage() {
 
         setCountry(countryData);
 
-        const allCountries = await fetchAllCountries({
-          signal: controller.signal
-        });
+        try {
+  const allCountries = await fetchAllCountries({
+    signal: controller.signal
+  });
 
-        if (controller.signal.aborted) return;
+  if (controller.signal.aborted) return;
 
-        const neighbouringCountries = getNeighbouringCountries(
-          countryData,
-          allCountries
-        );
+  const neighbouringCountries = getNeighbouringCountries(
+    countryData,
+    allCountries
+  );
 
-        setNeighbours(neighbouringCountries);
+  setNeighbours(neighbouringCountries);
+} catch (neighbourError) {
+  if (neighbourError.name === "AbortError") return;
+
+  // Keep the country profile available even if
+  // neighbouring-country information cannot load.
+  setNeighbours([]);
+        }
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(
@@ -264,9 +289,7 @@ function CountryPage() {
     country.name ||
     "Unknown country";
 
-  const nativeName =
-    country.nativeName ||
-    country.name?.nativeName;
+  const nativeName = getNativeName(country);
 
   const area = country.area
     ? `${formatNumber(country.area)} km²`
