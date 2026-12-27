@@ -1,4 +1,5 @@
 
+import React, { useState } from 'react'
 import { Routes, Route, Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -259,13 +260,219 @@ function Home() {
   )
 }
 
+
 function Explore() {
+  const [countries, setCountries] = useState([])
+  const [search, setSearch] = useState('')
+  const [selectedRegion, setSelectedRegion] = useState('All regions')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  React.useEffect(() => {
+    const controller = new AbortController()
+
+    async function fetchCountries() {
+      try {
+        setLoading(true)
+        setError('')
+
+        const response = await fetch(
+          'https://restcountries.com/v3.1/all?fields=name,cca3,capital,region,flags,population',
+          { signal: controller.signal }
+        )
+
+        if (!response.ok) {
+          throw new Error('Unable to load countries. Please try again.')
+        }
+
+        const data = await response.json()
+
+        setCountries(
+          data.sort((a, b) =>
+            a.name.common.localeCompare(b.name.common)
+          )
+        )
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setError(err.message || 'Something went wrong. Please try again.')
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchCountries()
+
+    return () => controller.abort()
+  }, [])
+
+  const filteredCountries = countries.filter((country) => {
+    const matchesSearch = country.name.common
+      .toLowerCase()
+      .includes(search.toLowerCase())
+
+    const matchesRegion =
+      selectedRegion === 'All regions' ||
+      country.region === selectedRegion
+
+    return matchesSearch && matchesRegion
+  })
+
+  const regions = [
+    'All regions',
+    'Africa',
+    'Americas',
+    'Asia',
+    'Europe',
+    'Oceania'
+  ]
+
   return (
-    <div className="min-h-screen bg-[#101820] px-6 py-20 text-[#F2EDE3]">
+    <div className="min-h-screen bg-[#101820] text-[#F2EDE3]">
       <Navbar />
-      <h1 className="mt-16 text-4xl font-semibold">Explore Countries</h1>
-      <p className="mt-4 text-[#A6B4BD]">Our country explorer is coming together.</p>
-      <Link to="/" className="mt-8 inline-block text-[#D6A85F]">← Back to Home</Link>
+
+      <main className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
+        <div className="mb-12">
+          <p className="mb-4 text-xs font-semibold tracking-[0.25em] text-[#D6A85F]">
+            DISCOVER THE WORLD
+          </p>
+
+          <h1 className="text-4xl font-semibold md:text-6xl">
+            Explore <span className="font-serif italic text-[#D6A85F]">Countries.</span>
+          </h1>
+
+          <p className="mt-5 max-w-2xl leading-8 text-[#A6B4BD]">
+            Discover countries, explore their regions and learn more
+            about the places that make our world extraordinary.
+          </p>
+        </div>
+
+        <div className="mb-10 grid gap-4 md:grid-cols-[1fr_230px]">
+          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#172633] px-5 py-4">
+            <Search size={20} className="shrink-0 text-[#D6A85F]" />
+
+            <input
+              type="text"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search countries by name..."
+              className="w-full bg-transparent text-sm text-[#F2EDE3] outline-none placeholder:text-[#A6B4BD]/60"
+            />
+          </div>
+
+          <select
+            value={selectedRegion}
+            onChange={(event) => setSelectedRegion(event.target.value)}
+            className="rounded-xl border border-white/10 bg-[#172633] px-5 py-4 text-sm text-[#F2EDE3] outline-none focus:border-[#D6A85F]"
+          >
+            {regions.map((region) => (
+              <option key={region} value={region}>
+                {region}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
+          <h2 className="text-lg font-medium">
+            {loading
+              ? 'Loading countries...'
+              : `${filteredCountries.length} Countries Found`}
+          </h2>
+
+          <p className="text-xs tracking-wider text-[#A6B4BD]">
+            EXPLORE WITHOUT BORDERS
+          </p>
+        </div>
+
+        {loading && (
+          <div className="py-20 text-center">
+            <div className="mx-auto mb-5 h-10 w-10 animate-spin rounded-full border-2 border-[#D6A85F]/20 border-t-[#D6A85F]" />
+            <p className="text-[#A6B4BD]">Discovering countries...</p>
+          </div>
+        )}
+
+        {!loading && error && (
+          <div className="rounded-xl border border-red-400/30 bg-red-400/5 p-8 text-center">
+            <p className="text-red-300">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-5 rounded-full bg-[#D6A85F] px-6 py-3 text-sm font-semibold text-[#101820]"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && filteredCountries.length === 0 && (
+          <div className="py-20 text-center">
+            <h3 className="text-2xl font-semibold">No countries found</h3>
+            <p className="mt-3 text-[#A6B4BD]">
+              Try another country name or select a different region.
+            </p>
+          </div>
+        )}
+
+        {!loading && !error && filteredCountries.length > 0 && (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredCountries.map((country) => (
+              <Link
+                key={country.cca3}
+                to={`/country/${country.cca3}`}
+                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#172633] transition duration-300 hover:-translate-y-1 hover:border-[#D6A85F]/50"
+              >
+                <div className="aspect-[16/10] overflow-hidden bg-[#101820]">
+                  <img
+                    src={country.flags?.svg || country.flags?.png}
+                    alt={`Flag of ${country.name.common}`}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                </div>
+
+                <div className="p-5">
+                  <p className="mb-2 text-xs tracking-widest text-[#D6A85F]">
+                    {country.region || 'Region unavailable'}
+                  </p>
+
+                  <h3 className="text-xl font-semibold">
+                    {country.name.common}
+                  </h3>
+
+                  <p className="mt-3 text-sm text-[#A6B4BD]">
+                    Capital: {country.capital?.[0] || 'Not available'}
+                  </p>
+
+                  <p className="mt-2 text-sm text-[#A6B4BD]">
+                    Population: {Number(country.population || 0).toLocaleString()}
+                  </p>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+                    <span className="text-xs text-[#D6A85F]">
+                      View country
+                    </span>
+                    <ArrowRight
+                      size={17}
+                      className="text-[#D6A85F] transition group-hover:translate-x-1"
+                    />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </main>
+
+      <footer className="border-t border-white/10 px-6 py-8 text-center">
+        <p className="text-sm font-bold tracking-widest">
+          WORLD<span className="text-[#D6A85F]">VERSE</span>
+        </p>
+        <p className="mt-2 text-xs text-[#A6B4BD]">
+          Explore Beyond Borders.
+        </p>
+      </footer>
     </div>
   )
 }
