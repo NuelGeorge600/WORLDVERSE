@@ -1,41 +1,294 @@
-import { Routes, Route } from 'react-router-dom'
+
+import { Routes, Route, Link } from 'react-router-dom'
+import {
+  ArrowRight,
+  Compass,
+  Globe2,
+  MapPin,
+  Search,
+  Sparkles,
+  Earth,
+  Menu
+} from 'lucide-react'
+
+const regions = [
+  {
+    name: 'Africa',
+    description: 'Discover diverse cultures, landscapes and histories.',
+    number: '54 Countries',
+    symbol: '01',
+    color: 'from-amber-700/40 to-orange-950/20'
+  },
+  {
+    name: 'Europe',
+    description: 'Explore historic cities and remarkable destinations.',
+    number: '44 Countries',
+    symbol: '02',
+    color: 'from-blue-800/40 to-indigo-950/20'
+  },
+  {
+    name: 'Asia',
+    description: 'Experience ancient traditions and modern wonders.',
+    number: '48 Countries',
+    symbol: '03',
+    color: 'from-emerald-800/40 to-teal-950/20'
+  },
+  {
+    name: 'Americas',
+    description: 'Journey through extraordinary places and people.',
+    number: '35 Countries',
+    symbol: '04',
+    color: 'from-rose-800/40 to-purple-950/20'
+  }
+]
+
+function Navbar() {
+  return (
+    <header className="relative z-10 border-b border-white/10">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
+        <Link to="/" className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D6A85F]/50 text-[#D6A85F]">
+            <Globe2 size={22} />
+          </div>
+          <span className="text-xl font-bold tracking-[0.18em] text-[#F2EDE3]">
+            WORLD<span className="text-[#D6A85F]">VERSE</span>
+          </span>
+        </Link>
+
+        <div className="hidden items-center gap-9 text-sm text-[#A6B4BD] md:flex">
+          <Link to="/" className="transition hover:text-[#D6A85F]">Home</Link>
+          <Link to="/explore" className="transition hover:text-[#D6A85F]">Explore</Link>
+          <a href="#regions" className="transition hover:text-[#D6A85F]">Regions</a>
+          <a href="#about" className="transition hover:text-[#D6A85F]">About</a>
+        </div>
+
+        <Link
+          to="/explore"
+          className="hidden items-center gap-2 rounded-full bg-[#D6A85F] px-5 py-3 text-sm font-semibold text-[#101820] transition hover:bg-[#e8bd7a] sm:flex"
+        >
+          Start Exploring <ArrowRight size={16} />
+        </Link>
+
+        <Link to="/explore" className="text-[#D6A85F] md:hidden">
+          <Menu size={25} />
+        </Link>
+      </nav>
+    </header>
+  )
+}
 
 function Home() {
   return (
-<main>
-<h1>WORLDVERSE</h1>
-<p>Explore Beyond Borders.</p>
-</main>
+    <div className="min-h-screen overflow-hidden bg-[#101820] text-[#F2EDE3]">
+      <Navbar />
+
+      <main>
+        <section className="relative px-6 pb-24 pt-24 md:pb-32 md:pt-32 lg:px-10">
+          <div className="pointer-events-none absolute -right-40 top-10 h-[500px] w-[500px] rounded-full border border-[#D6A85F]/10 md:h-[650px] md:w-[650px]">
+            <div className="absolute inset-12 rounded-full border border-[#D6A85F]/10">
+              <div className="absolute inset-12 rounded-full border border-[#D6A85F]/10" />
+            </div>
+          </div>
+
+          <div className="relative mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-2">
+            <div>
+              <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#D6A85F]/30 bg-[#D6A85F]/5 px-4 py-2 text-xs tracking-widest text-[#D6A85F]">
+                <Sparkles size={14} />
+                YOUR WINDOW TO THE WORLD
+              </div>
+
+              <h1 className="max-w-3xl text-5xl font-semibold leading-[1.12] tracking-tight md:text-7xl">
+                The world is
+                <span className="block font-serif italic text-[#D6A85F]">
+                  yours to
+                </span>
+                discover.
+              </h1>
+
+              <p className="mt-7 max-w-xl text-base leading-8 text-[#A6B4BD] md:text-lg">
+                Journey across borders, explore extraordinary countries,
+                and discover the people, places and cultures that make
+                our world unique.
+              </p>
+
+              <div className="mt-10 flex flex-wrap gap-4">
+                <Link
+                  to="/explore"
+                  className="inline-flex items-center gap-3 rounded-full bg-[#D6A85F] px-7 py-4 font-semibold text-[#101820] transition hover:-translate-y-1 hover:bg-[#e8bd7a]"
+                >
+                  Explore Countries <ArrowRight size={18} />
+                </Link>
+
+                <a
+                  href="#about"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-4 text-sm text-[#F2EDE3] transition hover:border-[#D6A85F] hover:text-[#D6A85F]"
+                >
+                  Discover WORLDVERSE
+                </a>
+              </div>
+
+              <div className="mt-16 flex flex-wrap gap-10 border-t border-white/10 pt-8">
+                <div>
+                  <p className="text-3xl font-semibold text-[#D6A85F]">195</p>
+                  <p className="mt-1 text-xs tracking-wider text-[#A6B4BD]">COUNTRIES</p>
+                </div>
+                <div>
+                  <p className="text-3xl font-semibold text-[#D6A85F]">7</p>
+                  <p className="mt-1 text-xs tracking-wider text-[#A6B4BD]">CONTINENTS</p>
+                </div>
+                <div>
+                  <p className="text-3xl font-semibold text-[#D6A85F]">∞</p>
+                  <p className="mt-1 text-xs tracking-wider text-[#A6B4BD]">DISCOVERIES</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative mx-auto flex aspect-square w-full max-w-lg items-center justify-center">
+              <div className="absolute inset-5 rounded-full border border-[#D6A85F]/20" />
+              <div className="absolute inset-12 rounded-full border border-dashed border-[#D6A85F]/20" />
+              <div className="absolute inset-20 rounded-full bg-gradient-to-br from-[#345B55]/50 via-[#172633] to-[#101820] shadow-2xl shadow-black/50" />
+
+              <div className="relative flex h-52 w-52 items-center justify-center rounded-full border border-[#D6A85F]/30 bg-[#172633] shadow-[0_0_90px_rgba(214,168,95,0.12)] md:h-64 md:w-64">
+                <Earth size={130} strokeWidth={0.7} className="text-[#D6A85F]" />
+              </div>
+
+              <div className="absolute right-0 top-16 rounded-xl border border-white/10 bg-[#172633]/90 p-4 shadow-xl">
+                <MapPin size={19} className="mb-2 text-[#D6A85F]" />
+                <p className="text-sm font-medium">Explore places</p>
+                <p className="text-xs text-[#A6B4BD]">Beyond borders</p>
+              </div>
+
+              <div className="absolute bottom-12 left-0 rounded-xl border border-white/10 bg-[#172633]/90 p-4 shadow-xl">
+                <Compass size={20} className="mb-2 text-[#D6A85F]" />
+                <p className="text-sm font-medium">Discover cultures</p>
+                <p className="text-xs text-[#A6B4BD]">One world, many stories</p>
+              </div>
+
+              <div className="absolute left-1/2 top-0 h-3 w-3 rounded-full bg-[#D6A85F] shadow-[0_0_20px_#D6A85F]" />
+            </div>
+          </div>
+        </section>
+
+        <section id="regions" className="border-y border-white/10 bg-[#172633]/60 px-6 py-24 lg:px-10">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="mb-3 text-xs font-semibold tracking-[0.25em] text-[#D6A85F]">
+                  EXPLORE THE WORLD
+                </p>
+                <h2 className="text-3xl font-semibold md:text-5xl">
+                  Discover by region.
+                </h2>
+                <p className="mt-4 max-w-xl leading-7 text-[#A6B4BD]">
+                  Every region has a story. Find the places that inspire your curiosity.
+                </p>
+              </div>
+
+              <Link to="/explore" className="flex items-center gap-2 text-sm text-[#D6A85F] hover:text-[#F2EDE3]">
+                View all countries <ArrowRight size={17} />
+              </Link>
+            </div>
+
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {regions.map((region) => (
+                <Link
+                  to="/explore"
+                  key={region.name}
+                  className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${region.color} p-7 transition duration-300 hover:-translate-y-2 hover:border-[#D6A85F]/50`}
+                >
+                  <span className="text-xs tracking-widest text-[#D6A85F]">
+                    {region.symbol} / REGION
+                  </span>
+                  <h3 className="mt-12 text-2xl font-semibold">{region.name}</h3>
+                  <p className="mt-3 min-h-14 text-sm leading-6 text-[#A6B4BD]">
+                    {region.description}
+                  </p>
+                  <div className="mt-7 flex items-center justify-between border-t border-white/10 pt-5">
+                    <span className="text-xs text-[#A6B4BD]">{region.number}</span>
+                    <ArrowRight size={18} className="text-[#D6A85F] transition group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="about" className="px-6 py-24 lg:px-10">
+          <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-2 md:items-center">
+            <div>
+              <p className="mb-3 text-xs font-semibold tracking-[0.25em] text-[#D6A85F]">
+                MORE THAN A DESTINATION
+              </p>
+              <h2 className="text-3xl font-semibold leading-tight md:text-5xl">
+                A world of knowledge.
+                <span className="block font-serif italic text-[#D6A85F]">
+                  One journey at a time.
+                </span>
+              </h2>
+            </div>
+
+            <div>
+              <p className="leading-8 text-[#A6B4BD]">
+                WORLDVERSE is your gateway to discovering countries around
+                the globe. Explore country profiles, learn about different
+                regions, and uncover the details that connect us across
+                borders.
+              </p>
+              <Link
+                to="/explore"
+                className="mt-8 inline-flex items-center gap-3 border-b border-[#D6A85F] pb-2 text-sm font-semibold text-[#D6A85F] hover:text-[#F2EDE3]"
+              >
+                Begin your journey <ArrowRight size={17} />
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-white/10 px-6 py-8 lg:px-10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+          <p className="text-sm font-bold tracking-widest">
+            WORLD<span className="text-[#D6A85F]">VERSE</span>
+          </p>
+          <p className="text-xs text-[#A6B4BD]">
+            Explore Beyond Borders. © 2026 WORLDVERSE.
+          </p>
+        </div>
+      </footer>
+    </div>
   )
 }
 
 function Explore() {
   return (
-<main>
-<h1>Explore Countries</h1>
-<p>Discover countries around the world.</p>
-</main>
+    <div className="min-h-screen bg-[#101820] px-6 py-20 text-[#F2EDE3]">
+      <Navbar />
+      <h1 className="mt-16 text-4xl font-semibold">Explore Countries</h1>
+      <p className="mt-4 text-[#A6B4BD]">Our country explorer is coming together.</p>
+      <Link to="/" className="mt-8 inline-block text-[#D6A85F]">← Back to Home</Link>
+    </div>
   )
 }
 
 function CountryDetails() {
   return (
-<main>
-<h1>Country Details</h1>
-<p>Discover the identity of each country.</p>
-</main>
+    <div className="min-h-screen bg-[#101820] px-6 py-20 text-[#F2EDE3]">
+      <Navbar />
+      <h1 className="mt-16 text-4xl font-semibold">Country Details</h1>
+      <p className="mt-4 text-[#A6B4BD]">Discover the identity of each country.</p>
+      <Link to="/explore" className="mt-8 inline-block text-[#D6A85F]">← Explore Countries</Link>
+    </div>
   )
 }
 
 function App() {
   return (
-<Routes>
-<Route path="/" element={<Home />} />
-<Route path="/explore" element={<Explore />} />
-<Route path="/country/:code" element={<CountryDetails />} />
-</Routes>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/explore" element={<Explore />} />
+      <Route path="/country/:code" element={<CountryDetails />} />
+    </Routes>
   )
 }
 
 export default App
-
