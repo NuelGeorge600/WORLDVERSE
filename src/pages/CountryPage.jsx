@@ -1,4 +1,4 @@
-
+import { getCountryContent } from "../data/countryContent.js";
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -279,6 +279,10 @@ function CountryPage() {
     );
   }
 
+const educationalContent = getCountryContent(
+  country.alpha3Code
+);
+  
   const flag =
     country.flags?.svg ||
     country.flags?.png ||
@@ -471,6 +475,179 @@ function CountryPage() {
         </div>
       </section>
 
+
+{educationalContent && (
+  <section className="mx-auto max-w-7xl px-6 py-16">
+    <div className="mb-10 max-w-3xl">
+      <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D6A85F]">
+        Country knowledge
+      </span>
+
+      <h2 className="mt-3 font-serif text-3xl font-bold text-[#F2EDE3] md:text-4xl">
+        Understanding {educationalContent.name}
+      </h2>
+
+      <p className="mt-4 text-sm leading-7 text-[#A6B4BD]">
+        Explore the country's government, education, healthcare,
+        innovation, research, economy and cultural heritage.
+      </p>
+
+      <p className="mt-3 text-xs text-[#A6B4BD]">
+        Profile last verified: {educationalContent.lastVerified}
+      </p>
+    </div>
+
+    <div className="space-y-6">
+      {educationalContent.sections.map((section, index) => (
+        <article
+          key={section.id}
+          className="rounded-2xl border border-white/10 bg-[#172633] p-6 md:p-8"
+        >
+          <div className="mb-5 flex items-start gap-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#D6A85F]/40 text-sm font-semibold text-[#D6A85F]">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+
+            <h3 className="pt-1 font-serif text-xl font-bold text-[#F2EDE3] md:text-2xl">
+              {section.title}
+            </h3>
+          </div>
+
+          <p className="mb-6 text-sm leading-8 text-[#A6B4BD]">
+            {section.description}
+          </p>
+
+          {section.facts && (
+            <div className="mb-6 grid gap-3 sm:grid-cols-2">
+              {section.facts.map((fact) => (
+                <div
+                  key={fact.label}
+                  className="rounded-xl border border-white/10 bg-[#101820]/60 p-4"
+                >
+                  <p className="mb-2 text-xs text-[#D6A85F]">
+                    {fact.label}
+                  </p>
+                  <p className="text-sm leading-6 text-[#F2EDE3]">
+                    {fact.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {section.topics && (
+            <div className="mb-6">
+              <h4 className="mb-3 text-sm font-semibold text-[#F2EDE3]">
+                Key areas
+              </h4>
+
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {section.topics.map((topic) => (
+                  <li
+                    key={topic}
+                    className="flex gap-3 text-sm leading-6 text-[#A6B4BD]"
+                  >
+                    <span className="text-[#D6A85F]">◆</span>
+                    {topic}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {section.examples && (
+            <div className="mb-6">
+              <h4 className="mb-3 text-sm font-semibold text-[#F2EDE3]">
+                Examples
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {section.examples.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-white/10 px-3 py-2 text-xs text-[#A6B4BD]"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {section.institutions && (
+            <div className="mb-6">
+              <h4 className="mb-3 text-sm font-semibold text-[#F2EDE3]">
+                Key institutions
+              </h4>
+              <ul className="space-y-2">
+                {section.institutions.map((institution) => (
+                  <li
+                    key={institution}
+                    className="text-sm text-[#A6B4BD]"
+                  >
+                    • {institution}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {section.heritageExamples && (
+            <div className="mb-6">
+              <h4 className="mb-3 text-sm font-semibold text-[#F2EDE3]">
+                Cultural heritage examples
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {section.heritageExamples.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-[#D6A85F]/30 bg-[#D6A85F]/5 px-3 py-2 text-xs text-[#D6A85F]"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {section.note && (
+            <div className="rounded-xl border-l-2 border-[#D6A85F] bg-[#101820]/60 p-4">
+              <p className="text-xs font-semibold text-[#D6A85F]">
+                Additional information
+              </p>
+              <p className="mt-2 text-sm leading-7 text-[#A6B4BD]">
+                {section.note}
+              </p>
+            </div>
+          )}
+
+          {section.sources && (
+            <div className="mt-6 border-t border-white/10 pt-5">
+              <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#A6B4BD]">
+                Sources and further reading
+              </h4>
+
+              <div className="flex flex-wrap gap-x-5 gap-y-3">
+                {section.sources.map((source) => (
+                  <a
+                    key={source.url}
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-[#D6A85F] underline underline-offset-4 transition hover:text-[#F2EDE3]"
+                  >
+                    {source.name} ↗
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+
+      
       {/* NEIGHBOURING COUNTRIES */}
       <section className="border-y border-white/10 bg-[#14212B]">
         <div className="mx-auto max-w-7xl px-6 py-16">
