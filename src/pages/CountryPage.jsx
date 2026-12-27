@@ -453,24 +453,12 @@ const educationalContent = getCountryContent(
             title="Calling codes"
             value={callingCodes}
           />
-
+      
           <InformationCard
-            icon={Globe2}
-            title="Internet domain"
-            value={topLevelDomain}
-          />
-
-          <InformationCard
-            icon={Globe2}
-            title="Country status"
-            value={
-              country.independent === true
-                ? "Independent country"
-                : country.independent === false
-                  ? "Not classified as independent by the API"
-                  : "Status not provided"
-            }
-          />
+          icon={Globe2}
+          title="Country status"
+          value="Country profile"
+         />
 
         </div>
       </section>
@@ -484,15 +472,7 @@ const educationalContent = getCountryContent(
       </span>
 
       <h2 className="mt-3 font-serif text-3xl font-bold text-[#F2EDE3] md:text-4xl">
-        Understanding {educationalContent.name}
-      </h2>
-
-      <p className="mt-4 text-sm leading-7 text-[#A6B4BD]">
-        Explore the country's government, education, healthcare,
-        innovation, research, economy and cultural heritage.
-      </p>
-
-      <p className="mt-3 text-xs text-[#A6B4BD]">
+     I'mext-xs text-[#A6B4BD]">
         Profile last verified: {educationalContent.lastVerified}
       </p>
     </div>
