@@ -16,8 +16,6 @@ import {
   searchCountries
 } from "../services/countriesApi.js";
 
-import Navbar from "../components/Navbar.jsx";
-import Footer from "../components/Footer.jsx";
 import ContinentCard from "../components/ContinentCard.jsx";
 import CountryCard from "../components/CountryCard.jsx";
 import LoadingState from "../components/LoadingState.jsx";
@@ -84,8 +82,6 @@ function ExplorePage() {
 
   return (
     <div className="min-h-screen bg-[#101820] text-[#F2EDE3]">
-
-      <Navbar />
 
       <main>
 
@@ -401,8 +397,6 @@ function ExplorePage() {
         </section>
 
       </main>
-
-      <Footer />
 
     </div>
   );
