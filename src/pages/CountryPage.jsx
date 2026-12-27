@@ -467,23 +467,23 @@ const educationalContent = getCountryContent(
       {educationalContent && (
         <section className="mx-auto max-w-7xl px-6 py-16">
           <div className="mb-10 max-w-3xl">
-            <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D6A85F]">
-              Country knowledge
-            </span>
+  <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D6A85F]">
+    Country knowledge
+  </span>
 
-            <h2 className="mt-3 font-serif text-3xl font-bold text-[#F2EDE3] md:text-4xl">
-              Understanding {educationalContent.name}
-            </h2>
+  <h2 className="mt-3 font-serif text-3xl font-bold text-[#F2EDE3] md:text-4xl">
+    Understanding {educationalContent.name}
+  </h2>
 
-            <p className="mt-4 text-sm leading-7 text-[#A6B4BD]">
-              Explore the country's government, education, healthcare,
-              innovation, research, economy and cultural heritage.
-            </p>
+  <p className="mt-4 text-sm leading-7 text-[#A6B4BD]">
+    Explore the country's government, education, healthcare,
+    innovation, research, economy and cultural heritage.
+  </p>
 
-            <p className="mt-3 text-xs text-[#A6B4BD]">
-              Profile last verified: {educationalContent.lastVerified}
-            </p>
-          </div>
+  <p className="mt-3 text-xs text-[#A6B4BD]">
+    Profile last verified: {educationalContent.lastVerified}
+  </p>
+</div>
     Understanding {educationalContent.name}
   </h2>
 
