@@ -44,23 +44,48 @@ const regions = [
 ]
 
 function Navbar() {
+  const currentPath = window.location.pathname
+
+  const sectionLink = (section) =>
+    currentPath === '/'
+      ? `#${section}`
+      : `/#${section}`
+
   return (
-    <header className="relative z-10 border-b border-white/10">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
+    <header className="relative z-20 border-b border-white/10">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 sm:py-5 lg:px-10">
         <Link to="/" className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D6A85F]/50 text-[#D6A85F]">
             <Globe2 size={22} />
           </div>
-          <span className="text-xl font-bold tracking-[0.18em] text-[#F2EDE3]">
+
+          <span className="text-lg font-bold tracking-[0.14em] text-[#F2EDE3] sm:text-xl sm:tracking-[0.18em]">
             WORLD<span className="text-[#D6A85F]">VERSE</span>
           </span>
         </Link>
 
         <div className="hidden items-center gap-9 text-sm text-[#A6B4BD] md:flex">
-          <Link to="/" className="transition hover:text-[#D6A85F]">Home</Link>
-          <Link to="/explore" className="transition hover:text-[#D6A85F]">Explore</Link>
-          <a href="#regions" className="transition hover:text-[#D6A85F]">Regions</a>
-          <a href="#about" className="transition hover:text-[#D6A85F]">About</a>
+          <Link to="/" className="transition hover:text-[#D6A85F]">
+            Home
+          </Link>
+
+          <Link to="/explore" className="transition hover:text-[#D6A85F]">
+            Explore
+          </Link>
+
+          <a
+            href={sectionLink('regions')}
+            className="transition hover:text-[#D6A85F]"
+          >
+            Regions
+          </a>
+
+          <a
+            href={sectionLink('about')}
+            className="transition hover:text-[#D6A85F]"
+          >
+            About
+          </a>
         </div>
 
         <Link
@@ -70,7 +95,11 @@ function Navbar() {
           Start Exploring <ArrowRight size={16} />
         </Link>
 
-        <Link to="/explore" className="text-[#D6A85F] md:hidden">
+        <Link
+          to="/explore"
+          aria-label="Open Explore Countries"
+          className="text-[#D6A85F] md:hidden"
+        >
           <Menu size={25} />
         </Link>
       </nav>
@@ -308,33 +337,45 @@ function Explore() {
     return () => controller.abort()
   }, [])
 
-  const filteredCountries = countries.filter((country) => {
-    const matchesSearch = country.name
-  .toLowerCase()
-  .trim()
-  .includes(search.toLowerCase().trim())
-
-    const matchesRegion =
-      selectedRegion === 'All regions' ||
-      country.region === selectedRegion
-
-    return matchesSearch && matchesRegion
-  })
+  
+  const normalizeText = (value) =>
+    String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
 
   const regions = [
     'All regions',
-    'Africa',
-    'Americas',
-    'Asia',
-    'Europe',
-    'Oceania'
+    ...Array.from(
+      new Set(
+        countries
+          .map((country) => country.region)
+          .filter(Boolean)
+      )
+    ).sort(),
+    'Unspecified'
   ]
+
+  const filteredCountries = countries.filter((country) => {
+    const matchesSearch = normalizeText(country.name)
+      .includes(normalizeText(search))
+
+    const matchesRegion =
+      selectedRegion === 'All regions' ||
+      (selectedRegion === 'Unspecified'
+        ? !country.region
+        : country.region === selectedRegion)
+
+    return matchesSearch && matchesRegion
+  })
+  
 
   return (
     <div className="min-h-screen bg-[#101820] text-[#F2EDE3]">
       <Navbar />
 
-      <main className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-10">
         <div className="mb-12">
           <p className="mb-4 text-xs font-semibold tracking-[0.25em] text-[#D6A85F]">
             DISCOVER THE WORLD
@@ -417,7 +458,7 @@ function Explore() {
         )}
 
         {!loading && !error && filteredCountries.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
             {filteredCountries.map((country) => (
               <Link
                 key={country.alpha3Code}
@@ -480,6 +521,7 @@ function Explore() {
   )
 }
 
+
 function CountryDetails() {
   const { code } = useParams()
   const [country, setCountry] = useState(null)
@@ -487,29 +529,48 @@ function CountryDetails() {
   const [error, setError] = useState('')
 
   React.useEffect(() => {
+    const controller = new AbortController()
+
     async function fetchCountry() {
       try {
         setLoading(true)
         setError('')
+        setCountry(null)
 
-  const response = await fetch(
-  `https://countries.dev/alpha/${code}`
-)
+        const response = await fetch(
+          `https://countries.dev/alpha/${encodeURIComponent(code)}`,
+          { signal: controller.signal }
+        )
 
         if (!response.ok) {
-          throw new Error('Unable to load country details.')
+          throw new Error(
+            response.status === 404
+              ? 'This country could not be found.'
+              : 'Unable to load country details. Please try again.'
+          )
         }
 
         const data = await response.json()
+
+        if (!data || !data.name) {
+          throw new Error('Country information is unavailable.')
+        }
+
         setCountry(data)
       } catch (err) {
-        setError(err.message || 'Something went wrong.')
+        if (err.name !== 'AbortError') {
+          setError(err.message || 'A network error occurred.')
+        }
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
       }
     }
 
     fetchCountry()
+
+    return () => controller.abort()
   }, [code])
 
   if (loading) {
@@ -533,42 +594,120 @@ function CountryDetails() {
         <p className="mt-4 text-[#A6B4BD]">
           {error || 'Country information is unavailable.'}
         </p>
-        <Link to="/explore" className="mt-8 inline-block text-[#D6A85F]">
+        <Link
+          to="/explore"
+          className="mt-8 inline-block text-[#D6A85F]"
+        >
           ← Back to Explore
         </Link>
       </div>
     )
   }
 
-  const languages = country.languages
-    ? Object.values(country.languages)
+  const languages = Array.isArray(country.languages)
+    ? country.languages
+        .map((language) =>
+          typeof language === 'string' ? language : language.name
+        )
+        .filter(Boolean)
     : []
 
-  const currencies = country.currencies
-    ? Object.values(country.currencies).map((currency) =>
-        typeof currency === 'string'
-          ? currency
-          : `${currency.name || ''} (${currency.symbol || ''})`
-      )
+  const currencies = Array.isArray(country.currencies)
+    ? country.currencies
+        .map((currency) => {
+          if (typeof currency === 'string') return currency
+
+          return [
+            currency.name,
+            currency.code ? `(${currency.code})` : '',
+            currency.symbol ? currency.symbol : ''
+          ].filter(Boolean).join(' ')
+        })
+        .filter(Boolean)
     : []
+
+  const details = [
+    ['Country Name', country.name],
+    ['Native Name', country.nativeName],
+    ['Capital', country.capital],
+    ['Region', country.region],
+    ['Subregion', country.subregion],
+    [
+      'Population',
+      typeof country.population === 'number'
+        ? country.population.toLocaleString()
+        : null
+    ],
+    ['Country Code', country.alpha3Code],
+    ['Languages', languages.join(', ')],
+    ['Currencies', currencies.join(', ')],
+    [
+      'Time Zones',
+      Array.isArray(country.timezones)
+        ? country.timezones.join(', ')
+        : null
+    ],
+    [
+      'Area',
+      typeof country.area === 'number'
+        ? `${country.area.toLocaleString()} km²`
+        : null
+    ],
+    [
+      'Calling Code',
+      Array.isArray(country.callingCodes)
+        ? country.callingCodes.map((number) => `+${number}`).join(', ')
+        : null
+    ],
+    [
+      'Neighbouring Countries',
+      Array.isArray(country.borders) && country.borders.length
+        ? country.borders.join(', ')
+        : 'No land borders'
+    ],
+    [
+      'Internet Domain',
+      Array.isArray(country.topLevelDomain)
+        ? country.topLevelDomain.join(', ')
+        : null
+    ],
+    [
+      'Population Density',
+      typeof country.populationDensity === 'number'
+        ? `${country.populationDensity.toLocaleString()} people/km²`
+        : null
+    ]
+  ]
 
   return (
     <div className="min-h-screen bg-[#101820] text-[#F2EDE3]">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-6 py-16 lg:px-10">
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:px-10">
         <Link
           to="/explore"
-          className="mb-10 inline-flex items-center gap-2 text-sm text-[#D6A85F]"
+          className="mb-8 inline-flex items-center gap-2 text-sm text-[#D6A85F] transition hover:text-[#F2EDE3]"
         >
           ← Back to Explore
         </Link>
 
-        <div className="grid gap-10 md:grid-cols-2">
-          <div className="flex min-h-72 items-center justify-center rounded-2xl border border-white/10 bg-[#172633]">
-            <span className="text-9xl" role="img" aria-label={`Flag of ${country.name}`}>
-              {country.flag || '🌐'}
-            </span>
+        <div className="grid gap-8 md:grid-cols-2 md:gap-10">
+          <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#172633] p-8 sm:min-h-80">
+            {country.flags?.svg ? (
+              <img
+                src={country.flags.svg}
+                alt={`Flag of ${country.name}`}
+                className="max-h-64 max-w-full object-contain shadow-lg"
+              />
+            ) : (
+              <span
+                className="text-8xl sm:text-9xl"
+                role="img"
+                aria-label={`Flag of ${country.name}`}
+              >
+                {country.flag || '🌐'}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-col justify-center">
@@ -576,7 +715,7 @@ function CountryDetails() {
               COUNTRY PROFILE
             </p>
 
-            <h1 className="text-4xl font-semibold md:text-6xl">
+            <h1 className="break-words text-4xl font-semibold sm:text-5xl md:text-6xl">
               {country.name}
             </h1>
 
@@ -587,31 +726,23 @@ function CountryDetails() {
           </div>
         </div>
 
-        <section className="mt-16">
-          <h2 className="mb-8 text-2xl font-semibold">
+        <section className="mt-12 sm:mt-16">
+          <h2 className="mb-6 text-2xl font-semibold">
             Country Information
           </h2>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              ['Capital', country.capital || 'Not available'],
-              ['Region', country.region || 'Not available'],
-              ['Subregion', country.subregion || 'Not available'],
-              ['Population', country.population?.toLocaleString() || 'Not available'],
-              ['Country Code', country.alpha3Code || code],
-              ['Languages', languages.join(', ') || 'Not available'],
-              ['Currencies', currencies.join(', ') || 'Not available'],
-              ['Time Zones', country.timezones?.join(', ') || 'Not available']
-            ].map(([label, value]) => (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {details.map(([label, value]) => (
               <div
                 key={label}
-                className="rounded-xl border border-white/10 bg-[#172633] p-6"
+                className="min-w-0 rounded-xl border border-white/10 bg-[#172633] p-5 sm:p-6"
               >
                 <p className="mb-3 text-xs tracking-widest text-[#D6A85F]">
                   {label.toUpperCase()}
                 </p>
-                <p className="text-lg font-medium">
-                  {value}
+
+                <p className="break-words text-base font-medium sm:text-lg">
+                  {value || 'Not available'}
                 </p>
               </div>
             ))}
