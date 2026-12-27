@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react'
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route, Link, useParams } from 'react-router-dom'
 import {
   ArrowRight,
   Compass,
@@ -481,23 +481,153 @@ function Explore() {
 }
 
 function CountryDetails() {
-  return (
-    <div className="min-h-screen bg-[#101820] px-6 py-20 text-[#F2EDE3]">
-      <Navbar />
-      <h1 className="mt-16 text-4xl font-semibold">Country Details</h1>
-      <p className="mt-4 text-[#A6B4BD]">Discover the identity of each country.</p>
-      <Link to="/explore" className="mt-8 inline-block text-[#D6A85F]">← Explore Countries</Link>
-    </div>
-  )
-}
+  const { code } = useParams()
+  const [country, setCountry] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-function App() {
+  React.useEffect(() => {
+    async function fetchCountry() {
+      try {
+        setLoading(true)
+        setError('')
+
+        const response = await fetch(
+          `https://countries.dev/countries/${code}`
+        )
+
+        if (!response.ok) {
+          throw new Error('Unable to load country details.')
+        }
+
+        const data = await response.json()
+        setCountry(data)
+      } catch (err) {
+        setError(err.message || 'Something went wrong.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchCountry()
+  }, [code])
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#101820] px-6 py-20 text-center text-[#F2EDE3]">
+        <Navbar />
+        <p className="mt-20 text-[#A6B4BD]">
+          Loading country details...
+        </p>
+      </div>
+    )
+  }
+
+  if (error || !country) {
+    return (
+      <div className="min-h-screen bg-[#101820] px-6 py-20 text-center text-[#F2EDE3]">
+        <Navbar />
+        <h1 className="mt-20 text-3xl font-semibold">
+          Country not found
+        </h1>
+        <p className="mt-4 text-[#A6B4BD]">
+          {error || 'Country information is unavailable.'}
+        </p>
+        <Link to="/explore" className="mt-8 inline-block text-[#D6A85F]">
+          ← Back to Explore
+        </Link>
+      </div>
+    )
+  }
+
+  const languages = country.languages
+    ? Object.values(country.languages)
+    : []
+
+  const currencies = country.currencies
+    ? Object.values(country.currencies).map((currency) =>
+        typeof currency === 'string'
+          ? currency
+          : `${currency.name || ''} (${currency.symbol || ''})`
+      )
+    : []
+
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/explore" element={<Explore />} />
-      <Route path="/country/:code" element={<CountryDetails />} />
-    </Routes>
+    <div className="min-h-screen bg-[#101820] text-[#F2EDE3]">
+      <Navbar />
+
+      <main className="mx-auto max-w-6xl px-6 py-16 lg:px-10">
+        <Link
+          to="/explore"
+          className="mb-10 inline-flex items-center gap-2 text-sm text-[#D6A85F]"
+        >
+          ← Back to Explore
+        </Link>
+
+        <div className="grid gap-10 md:grid-cols-2">
+          <div className="flex min-h-72 items-center justify-center rounded-2xl border border-white/10 bg-[#172633]">
+            <span className="text-9xl" role="img" aria-label={`Flag of ${country.name}`}>
+              {country.flag || '🌐'}
+            </span>
+          </div>
+
+          <div className="flex flex-col justify-center">
+            <p className="mb-4 text-xs font-semibold tracking-[0.25em] text-[#D6A85F]">
+              COUNTRY PROFILE
+            </p>
+
+            <h1 className="text-4xl font-semibold md:text-6xl">
+              {country.name}
+            </h1>
+
+            <p className="mt-5 leading-8 text-[#A6B4BD]">
+              Explore the identity, geography and essential information
+              about {country.name}.
+            </p>
+          </div>
+        </div>
+
+        <section className="mt-16">
+          <h2 className="mb-8 text-2xl font-semibold">
+            Country Information
+          </h2>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ['Capital', country.capital || 'Not available'],
+              ['Region', country.region || 'Not available'],
+              ['Subregion', country.subregion || 'Not available'],
+              ['Population', country.population?.toLocaleString() || 'Not available'],
+              ['Country Code', country.alpha3Code || code],
+              ['Languages', languages.join(', ') || 'Not available'],
+              ['Currencies', currencies.join(', ') || 'Not available'],
+              ['Time Zones', country.timezones?.join(', ') || 'Not available']
+            ].map(([label, value]) => (
+              <div
+                key={label}
+                className="rounded-xl border border-white/10 bg-[#172633] p-6"
+              >
+                <p className="mb-3 text-xs tracking-widest text-[#D6A85F]">
+                  {label.toUpperCase()}
+                </p>
+                <p className="text-lg font-medium">
+                  {value}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-white/10 px-6 py-8 text-center">
+        <p className="text-sm font-bold tracking-widest">
+          WORLD<span className="text-[#D6A85F]">VERSE</span>
+        </p>
+        <p className="mt-2 text-xs text-[#A6B4BD]">
+          Explore Beyond Borders.
+        </p>
+      </footer>
+    </div>
   )
 }
 
