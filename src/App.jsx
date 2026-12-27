@@ -277,7 +277,7 @@ function Explore() {
         setError('')
 
         const response = await fetch(
-          'https://restcountries.com/v3.1/all?fields=name,cca3,capital,region,flags,population',
+        'https://countries.dev/countries?fields=name,alpha3Code,capital,region,population,flag',
           { signal: controller.signal }
         )
 
@@ -289,7 +289,7 @@ function Explore() {
 
         setCountries(
           data.sort((a, b) =>
-            a.name.common.localeCompare(b.name.common)
+            a.name.localeCompare(b.name)
           )
         )
       } catch (err) {
@@ -309,7 +309,7 @@ function Explore() {
   }, [])
 
   const filteredCountries = countries.filter((country) => {
-    const matchesSearch = country.name.common
+    const matchesSearch = country.name
       .toLowerCase()
       .includes(search.toLowerCase())
 
@@ -419,30 +419,32 @@ function Explore() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredCountries.map((country) => (
               <Link
-                key={country.cca3}
-                to={`/country/${country.cca3}`}
+                key={country.alpha3Code}
+                to={`/country/${country.alpha3Code}`}
+        
                 className="group overflow-hidden rounded-2xl border border-white/10 bg-[#172633] transition duration-300 hover:-translate-y-1 hover:border-[#D6A85F]/50"
               >
-                <div className="aspect-[16/10] overflow-hidden bg-[#101820]">
-                  <img
-                    src={country.flags?.svg || country.flags?.png}
-                    alt={`Flag of ${country.name.common}`}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
+                <div className="flex aspect-[16/10] items-center justify-center overflow-hidden bg-[#101820]">
+                <span
+                className="text-7xl"
+                role="img"
+                aria-label={`Flag of ${country.name}`}
+                >
+                {country.flag || '🌐'}
+                </span>
                 </div>
-
+                
                 <div className="p-5">
                   <p className="mb-2 text-xs tracking-widest text-[#D6A85F]">
                     {country.region || 'Region unavailable'}
                   </p>
 
                   <h3 className="text-xl font-semibold">
-                    {country.name.common}
+                    {country.name}
                   </h3>
 
                   <p className="mt-3 text-sm text-[#A6B4BD]">
-                    Capital: {country.capital?.[0] || 'Not available'}
+                    Capital: {country.capital || 'Not available'}
                   </p>
 
                   <p className="mt-2 text-sm text-[#A6B4BD]">
