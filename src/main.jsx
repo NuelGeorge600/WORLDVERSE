@@ -5,10 +5,9 @@ import App from './App.jsx'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-<React.StrictMode>
-<BrowserRouter>
-<App />
-</BrowserRouter>
-</React.StrictMode>
+  <React.StrictMode>
+    <BrowserRouter basename="/WORLDVERSE">
+      <App />
+    </BrowserRouter>
+  </React.StrictMode>
 )
-
