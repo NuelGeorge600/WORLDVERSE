@@ -310,8 +310,9 @@ function Explore() {
 
   const filteredCountries = countries.filter((country) => {
     const matchesSearch = country.name
-      .toLowerCase()
-      .includes(search.toLowerCase())
+  .toLowerCase()
+  .trim()
+  .includes(search.toLowerCase().trim())
 
     const matchesRegion =
       selectedRegion === 'All regions' ||
