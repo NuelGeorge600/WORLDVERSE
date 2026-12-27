@@ -122,16 +122,18 @@ export const fetchAllCountries = async (options = {}) => {
  * are not included.
  */
 export const fetchIndependentCountries = async (options = {}) => {
-  const countries = await fetchAllCountries(options);
+  const countries = await request(
+    `${API_BASE_URL}/independent/true`,
+    options
+  );
 
-  return countries.filter((country) => {
-    const continent = getContinentForCountry(country);
+  if (!Array.isArray(countries)) {
+    throw new Error("The country service returned an unexpected response.");
+  }
 
-    return (
-      isIndependentCountry(country) &&
-      continent !== null
-    );
-  });
+  return countries
+    .filter(isValidCountry)
+    .filter((country) => getContinentForCountry(country) !== null);
 };
 
 /**
@@ -241,12 +243,19 @@ export const getNeighbouringCountries = (
  */
 export const getContinentCounts = (countries) => {
   return continents.map((continent) => {
-    const matchingCountries = countries.filter(
-      (country) =>
-        country.region === continent.apiRegion &&
-        isIndependentCountry(country)
-    );
+    const count = countries.filter(
+      (country) => country.region === continent.apiRegion
+    ).length;
 
+    return {
+      id: continent.id,
+      name: continent.name,
+      count,
+      expectedCount: continent.countryCount,
+      matchesExpected: count === continent.countryCount
+    };
+  });
+};
     return {
       id: continent.id,
       name: continent.name,
@@ -263,8 +272,6 @@ export const getContinentCounts = (countries) => {
  */
 export const getTotalIndependentCountries = (countries) => {
   return countries.filter(
-    (country) =>
-      isIndependentCountry(country) &&
-      getContinentForCountry(country) !== null
+    (country) => getContinentForCountry(country) !== null
   ).length;
 };
