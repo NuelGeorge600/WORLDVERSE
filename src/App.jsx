@@ -492,9 +492,9 @@ function CountryDetails() {
         setLoading(true)
         setError('')
 
-        const response = await fetch(
-          `https://countries.dev/countries/${code}`
-        )
+  const response = await fetch(
+  `https://countries.dev/alpha/${code}`
+)
 
         if (!response.ok) {
           throw new Error('Unable to load country details.')
